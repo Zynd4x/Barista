@@ -9,7 +9,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Barista 2026 - Version 6</title>
     <link rel="stylesheet" href="barista.css">
-    
+    <script src="barista.js" defer></script>
 </head>
 
 <body>
@@ -23,15 +23,15 @@
 
         <!-- Display: Status, Temperatur, Reinigung. Hier schreibt JavaScript ab Version 7. -->
         <section class="display">
-            <p class="displayStatus">System bereit</p>
+            <p class="status" id="status">System bereit</p>
             <dl class="werte">
-                <div class="temp">
+                <div>
                     <dt>Temperatur</dt>
-                    <dd>0°</dd>
+                    <dd id="anzeige-temperatur">20°C</dd>
                 </div>
                 <div class="reinigung">
                     <dt>Reinigung in</dt>
-                    <dd>10 Tassen</dd>
+                    <dd id="anzeige-reinigung">10 Tassen</dd>
                 </div>
             </dl>
         </section>
@@ -43,10 +43,10 @@
             <section class="karte getraenke">
                 <h2>Getränk wählen</h2>
                 <div class="auswahl">
-                    <button type="button" onclick="auswahlGetraenke('Espresso')" name="getraenk" value="Espresso">Espresso</button>
-                    <button type="button" onclick="auswahlGetraenke('Kaffee')" name="getraenk" value="Kaffee">Kaffee</button>
-                    <button type="button" onclick="auswahlGetraenke('Cappucino')" name="getraenk" value="Cappuccino" class="aktiv">Cappuccino</button>
-                    <button type="button" onclick="auswahlGetraenke('Tee')" name="getraenk" value="Tee">Tee</button>
+                    <button name="getraenk" value="Espresso">Espresso</button>
+                    <button name="getraenk" value="Kaffee">Kaffee</button>
+                    <button name="getraenk" value="Cappuccino">Cappuccino</button>
+                    <button name="getraenk" value="Tee">Tee</button>
                 </div>
             </section>
 
@@ -54,42 +54,40 @@
             <section class="karte vorraete">
                 <h2>Vorräte</h2>
 
-                <div class="vorrat">
-                    <span>Wasser<small>350 / 500</small></span>
-                    <progress id="wasserstand" max="500" value="350"></progress>
+                <div class="vorrat" data-ressource="wasser">
+                    <span>Wasser<small>500 / 500</small></span>
+                    <progress max="500" value="500"></progress>
                     <button name="action" value="refillWasser">füllen</button>
                 </div>
 
-                <div class="vorrat">
-                    <span>Bohnen<small>90 / 150</small></span>
-                    <progress id="bohnenstand" max="150" value="90"></progress>
+                <div class="vorrat" data-ressource="bohnen">
+                    <span>Bohnen<small>150 / 150</small></span>
+                    <progress max="150" value="150"></progress>
                     <button name="action" value="refillBohnen">füllen</button>
                 </div>
 
-                <div class="vorrat">
+                <div class="vorrat" data-ressource="milch">
                     <span>Milch<small>1000 / 1000</small></span>
-                    <progress id="milchstand" max="1000" value="1000"></progress>
+                    <progress max="1000" value="1000"></progress>
                     <button name="action" value="refillMilch">füllen</button>
                 </div>
 
-                <div class="vorrat">
-                    <span>Zucker<small>40 / 100</small></span>
-                    <progress id="zuckerstand" max="100" value="40"></progress>
+                <div class="vorrat" data-ressource="zucker">
+                    <span>Zucker<small>100 / 100</small></span>
+                    <progress max="100" value="100"></progress>
                     <button name="action" value="refillZucker">füllen</button>
                 </div>
             </section>
 
             <!-- Aktionen: START ist gesperrt (disabled) -->
             <section class="karte aktionen">
-                <button type="button" id="heizen" name="action" value="heizen">Aufheizen</button>
-                <button type="button" id="reinigen" name="action" value="reinigen">Reinigen</button>
-                <button type="button" id="start" name="action" value="starten" disabled>START</button>
-                <button type="button" id="aus" name="action" value="reset">Ausschalten</button>
+                <button id="btn-heizen" name="action" value="heizen">Aufheizen</button>
+                <button id="btn-reinigen" name="action" value="reinigen">Reinigen</button>
+                <button id="btn-start" class="start" name="action" value="starten" disabled>START</button>
+                <button id="btn-aus" class="aus" name="action" value="reset">Ausschalten</button>
             </section>
 
         </form>
     </main>
-    <script src="barista.js"></script>
 </body>
-
 </html>

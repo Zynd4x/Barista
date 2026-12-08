@@ -1,190 +1,315 @@
-const wasserstand = document.querySelector("#wasserstand");
-const bohnenstand = document.querySelector("#bohnenstand");
-const milchstand = document.querySelector("#milchstand");
-const zuckerstand = document.querySelector("#zuckerstand");
-const displayStatus = document.querySelector(".displayStatus");
-const reinigenBtn = document.querySelector("#reinigen");
-const heizenBtn = document.querySelector("#heizen");
-const startBtn = document.querySelector("#start");
-const ausBtn = document.querySelector("#aus");
-const getraenke = ["Espresso", "Kaffee", "Tee", "Cappucino"];
-const aktuelleTemparatur = document.querySelector(".temp dd");
-let aktuelleTemparaturZahl = parseInt(document.querySelector(".temp dd").textContent, 0);
-let zielTemparatur = 90;
-let maschieneSauber = true;
-let auswahl = "";
-
-
-
-function vorraetePruefen() {
-    let wasserstandWert = wasserstand.value;
-    let bohnenstandWert = bohnenstand.value;
-    let milchstandWert = milchstand.value;
-    let zuckerstandWert = zuckerstand.value;
-    if (wasserstandWert < 20) {
-        console.log("Wasserstand niedrig! Bitte nachfüllen.")
-    }else if (bohnenstandWert < 10) {
-        console.log("Bohnenstand niedrig! Bitte nachfüllen.")
-    }else if (milchstandWert < 20) {
-        console.log("Milchstand niedrig! Bitte nachfüllen.")
-    }else if (zuckerstandWert < 5) {
-        console.log("Zuckerstand niedrig! Bitte nachfüllen.")
-    }else {
-        console.log("Alle Vorräte ausreichend.")
-    };
-    return true
-}
-
-
-
-function auswahlGetraenke(getraenk) {
-    auswahl = getraenk;
-    let wasserstandWert = wasserstand.value;
-    let bohnenstandWert = bohnenstand.value;
-    let milchstandWert = milchstand.value;
-    let zuckerstandWert = zuckerstand.value;
-    
-
-    switch (getraenk) {
-        case "Espresso":
-            if (wasserstandWert >= 30 && bohnenstandWert >= 10 && tempPrüfen()) {
-                displayStatus.textContent = "Getränk: " + auswahl;
-                return true;
-            }
-            break;
-        case "Cappucino":
-            if (wasserstandWert >= 30 && bohnenstandWert >= 10 && milchstandWert >= 50 && tempPrüfen()) {
-                displayStatus.textContent = "Getränk: " + auswahl;
-                return true;
-            }
-            break;
-        case "Kaffee":
-            if (wasserstandWert >= 30 && bohnenstandWert >= 10 && tempPrüfen()) {
-                displayStatus.textContent = "Getränk: " + auswahl;
-                return true;
-            }
-            break;
-        case "Tee":
-            if (wasserstandWert >= 30 && tempPrüfen()) {
-                displayStatus.textContent = "Getränk: " + auswahl;
-                return true;
-            }
-            break;
-        default:
-                displayStatus.textContent = "Getränk unbekannt.";
-                return false;
-    };
-    startPruefen()
-} 
-
-function tempPrüfen () {
-    if (aktuelleTemparaturZahl < zielTemparatur) {
-        displayStatus.textContent = "Wasser zu kalt! Bitte erhitzen.";
-        return false
-    }
-    return true
-}
-
-function heizen() {
-    while (aktuelleTemparaturZahl < zielTemparatur) {
-        displayStatus.textContent = "Heizen";
-        aktuelleTemparaturZahl += 10;
-        aktuelleTemparatur.textContent = aktuelleTemparaturZahl + "°C";
-        
-    }
-    return true
-}
-heizenBtn.onclick = heizen;
-
-function startPruefen() {
-    if (tempPrüfen() && auswahlGetraenke() && vorraetePruefen()) {
-        startBtn.disabled = false
-        return true
-    }
-}
-
-
-function maschieneReinigen() {
-    let reinigung = document.querySelector(".reinigung dd");
-    let text = reinigung.textContent;
-    let anzahl = parseInt(text, 10);
-    if(anzahl < 1) {
-        maschieneSauber = false;
-        reinigung.textContent = "Reinigung nötig !";
-        reinigung.style.color = "red";
-        reinigung.style.fontWeight = "bold";
-        do {
-            alert("Maschine wird gereinigt");
-            maschieneSauber = true;
-        } while (!maschieneSauber);
-    }else {
-        const neuerWert = anzahl - 1;
-        reinigung.textContent = neuerWert + "Tassen";
-    }
-}
-reinigenBtn.onclick = maschieneReinigen;
-
-
-/*
-//Zählschleife
-for (let i = 1; i <= 3; i++) {
-    console.log(i, ". Spühllauf");
-    console.log(i + ". Spühllauf");
-    console.log(`${i}. Spühllauf`);
-}
-*/
-
-function systemBereit() {
-    if (maschieneReinigen() == false && tempPrüfen() == false) {
-        displayStatus.textContent = "System nicht bereit";
-        return false
-    } else if (maschieneReinigen() == true && tempPrüfen() == true) {
-        displayStatus.textContent = "System bereit";
-        return true
-    }
-}
-
-
-
-function bruehenStarten() {
-    if (aktuelleTemparaturZahl == zielTemparatur && auswahl == true && systemBereit == true && vorraetePruefen == true) {
-        displayStatus.textContent = auswahl + " wird zubereitet.."
-    }
-}
-startBtn.onclick = bruehenStarten;
-
-
-
-
-
-/*
-for (let i = 0; i < getraenke.length; i++) {
-    console.log(getraenke[i]);
+const rezeptbuch = {
+    Espresso: { wasser: 50, bohnen: 10, },
+    Kaffee: { wasser: 150, bohnen: 15, },
+    Cappuccino: { wasser: 100, bohnen: 10, milch: 100, zucker: 50, },
+    Tee: { wasser: 250, },
 };
 
-getraenke.forEach((getraenkAuswahl) => {
-    console.log(getraenkAuswahl)
+const bestaende = { wasser: 500, bohnen: 150, milch: 1000, zucker: 100 };
+const maximum = { wasser: 500, bohnen: 150, milch: 1000, zucker: 100 };
+const namen = { wasser: "Wasser", bohnen: "Bohnen", milch: "Milch", zucker: "Zucker" };
+
+let temperatur = 20;
+let auswahl = "";
+let tassen = 0;
+let statusMeldung = "System bereit";
+let istFehler = false;
+const reinigungsLimit = 10;
+
+let heizInterval = null;
+let abkuehlInterval = null;
+let abkuehlTimeout = null;
+let bruehTimeout = null;
+let zielTemparatur = 90;
+let zielAbkühlTemp = 20;
+
+const statusAnzeige = document.querySelector("#status");
+const temperaturAnzege = document.querySelector("#anzeige-temperatur");
+const temperaturAnzeige = document.querySelector("#anzeige-temperatur");
+const reinigungAnzeige = document.querySelector("#anzeige-reinigung");
+const displayBox = document.querySelector(".display");
+const formular = document.querySelector(".steuerung");
+const heizenKnopf = document.querySelector("#btn-heizen");
+const reinigenKnopf = document.querySelector("#btn-reinigen");
+const startKnopf = document.querySelector("#btn-start");
+const ausKnopf = document.querySelector("#btn-aus");
+const abkuehlenBtn = document.querySelector("#btn-abkühlen");
+const getraenkeKnoepfe = document.querySelectorAll(".auswahl button");
+const vorratZeilen = document.querySelectorAll(".vorrat");
+
+// =============== ALT + NEU: HILFSFUNKTIONEN ===============
+
+function alleVorgaengeStoppen() {
+    clearInterval(heizInterval); heizInterval = null;
+    clearInterval(abkuehlInterval); abkuehlInterval = null;
+    clearTimeout(abkuehlTimeout); abkuehlTimeout = null;
+    clearTimeout(bruehTimeout); bruehTimeout = null;
+}
+
+function vorratWert(input) {
+    const wert = Number(input);
+    return Number.isFinite(wert) ? wert : 0;
+}
+
+function vorraetePruefen() {
+    if (!auswahl || !rezeptbuch[auswahl]) {
+        return false;
+    }
+    const rezept = rezeptbuch[auswahl];
+    let allesOk = true;
+    for (const zutat in rezept) {
+        if (bestaende[zutat] < rezept[zutat]) {
+            allesOk = false;
+        }
+    }
+    if (!allesOk) {
+        let fehlendeZutat = "";
+        for (const zutat in rezept) {
+            if (bestaende[zutat] < rezept[zutat]) {
+                fehlendeZutat = namen[zutat];
+                break;
+            }
+        }
+        meldung("FEHLER: nicht genügend " + fehlendeZutat, true);
+    }
+    return allesOk;
+}
+
+function tempPruefen() {
+    return temperatur >= zielTemparatur;
+}
+
+function maschieneSauber() {
+    return tassen < reinigungsLimit;
+}
+
+function systemBereit() {
+    const bereit = maschieneSauber() && tempPruefen();
+    meldung(bereit ? "System bereit" : "System nicht bereit", false);
+    anzeigen();
+    return bereit;
+}
+
+function auswahlLoeschen() {
+    getraenkeKnoepfe.forEach((el) => {
+        el.classList.remove("aktiv");
+    });
+}
+
+function getraenkGewaehlt(event) {
+    const knopf = event.currentTarget;
+    auswahlLoeschen();
+    knopf.classList.add("aktiv");
+    auswahl = knopf.value;
+
+    if (!rezeptbuch[auswahl]) {
+        auswahlLoeschen();
+        auswahl = "";
+        meldung("Getränk unbekannt", true);
+        anzeigen();
+        return;
+    }
+    if (!vorraetePruefen()) {
+        auswahlLoeschen();
+        meldung("Vorräte reichen nicht für " + auswahl, true);
+        anzeigen();
+        return;
+    }
+    if (!tempPruefen()) {
+        auswahlLoeschen();
+        meldung("Wasser zu kalt! Bitte erhitzen", false);
+        anzeigen();
+        return;
+    }
+
+    meldung("Getränk: " + auswahl, false);
+    anzeigen();
+};
+
+getraenkeKnoepfe.forEach((knopf) => {
+    knopf.addEventListener("click", getraenkGewaehlt);
 });
-*/
 
-function kaffeeMachen(typ, menge) {
-    console.log(`Bereite ${typ} zu. Nimm eine Tasse, die mindestens ${menge}ml hat.`);
+function vorraeteAnzeigen() {
+    vorratZeilen.forEach((zeile) => {
+        const zutat = zeile.dataset.ressource;
+        const stand = bestaende[zutat];
+        const hoechst = maximum[zutat];
+
+        zeile.querySelector("progress").max = hoechst;
+        zeile.querySelector("progress").value = stand;
+        zeile.querySelector("small").textContent = `${stand} / ${hoechst}`;
+    });
+};
+
+function meldung(text, fehler) {
+    statusMeldung = text;
+    istFehler = fehler;
+};
+
+function anzeigen() {
+    statusAnzeige.textContent = statusMeldung;
+    displayBox.classList.toggle("fehler", istFehler);
+    temperaturAnzeige.textContent = temperatur + "°";
+    reinigungAnzeige.textContent = (reinigungsLimit - tassen) + " Tassen";
+    startKnopf.disabled = temperatur < zielTemparatur;
+    vorraeteAnzeigen();
+};
+
+// =============== ALT + NEU: HEIZEN / ABKUEHLEN / AUSSCHALTEN ===============
+
+function heizen() {
+    auswahlLoeschen();
+    auswahl = "";
+    alleVorgaengeStoppen();
+    meldung("Heizen...", false);
+
+    heizInterval = setInterval(() => {
+        temperatur += 10;
+        
+        temperaturAnzeige.textContent = temperatur + "°";
+        if (tempPruefen()) {
+            clearInterval(heizInterval);
+            heizInterval = null;
+            systemBereit();
+        }
+    }, 500);
+    anzeigen();
+};
+
+
+function ausschalten() {
+    alleVorgaengeStoppen();
+
+    temperatur = 0;
+    auswahl = "";
+    auswahlLoeschen();
+    meldung("Maschiene ausgeschaltet", false);
+    anzeigen();
+};
+
+heizenKnopf.addEventListener("click", heizen);
+ausKnopf.addEventListener("click", ausschalten);
+formular.addEventListener("submit", (e) => {e.preventDefault();});
+
+// =============== NEU + ALT: STARTEN ===============
+
+function starten() {
+    if (!auswahl || !rezeptbuch[auswahl]) {
+        meldung("Bitte Getränk wählen", true);
+    } else if (!tempPruefen()) {
+        meldung("Wasser zu kalt! Bitte erhitzen", true);
+    } else if (tassen >= reinigungsLimit) {
+        meldung("Reinigung nötig!", true);
+    } else if (!vorraetePruefen()) {
+        // FEHLER: nicht genügend …  ->  wird in vorraetePruefen gesetzt
+    } else {
+        zubereiten();
+    }
+    anzeigen();
+};
+
+startKnopf.addEventListener("click", starten);
+
+// =============== ALT + NEU: BRUEHEN (ZUBEREITEN) ===============
+
+function abkuehlen() {
+    alleVorgaengeStoppen()
+    
+    abkuehlInterval = setInterval(() => {
+        if(temperatur > zielAbkühlTemp) {
+            temperatur -= 5;
+            temperaturAnzeige.textContent = temperatur + "°";
+            meldung("Abkühlen...", false);
+            anzeigen();
+        }else if (temperatur <= zielAbkühlTemp) {
+            clearInterval(abkuehlInterval);
+            abkuehlInterval = null;
+            meldung("System bereit", false);
+            anzeigen();
+        }
+    }, 1000);
+    
 }
 
-function berechnePreis(anzahlTassen, preis) {
-    console.log("berechne....")
-    return anzahlTassen * preis;
-}
+function zubereiten() {
+    const rezept = rezeptbuch[auswahl];
+    let genug = true;
+    let fehlendeZutat = ""
+    alleVorgaengeStoppen();
 
+    const schritte = [
+        { text: "Wasser wird erhitzt...", delay: 3000 },
+        { text: "Brühvorgang läuft...", delay: 5000 },
+        { text: "Tasse wird vorbereitet...", delay: 2000 },
+        { text: auswahl + " ist fertig! Bitte Getränk entnehmen", delay: 1000 },
+    ];
+    let schritt = 0;
 
+    for (const zutat in rezept) {
+        if (bestaende[zutat] < rezept[zutat]) {
+              genug = false;
+              fehlendeZutat = namen[zutat];
+              break;
+        }
+    }
 
+    if (genug) {
+        for (const zutat in rezept) {
+              bestaende[zutat] -= rezept[zutat];
+        }
+        
+        function nextStep() {
+            if (schritt < schritte.length) {
+                const aktueller = schritte[schritt];
+                meldung(aktueller.text, false);
+                anzeigen();
+                schritt++;
+                bruehTimeout = setTimeout(nextStep, aktueller.delay);
+            } else {
+                systemBereit();
+                abkuehlTimeout = setTimeout(() => {
+                    abkuehlTimeout = null;
+                    abkuehlen();
+                }, 1000);
+            }
+        }
+        tassen++;
+        auswahl = "";
+        auswahlLoeschen();
+        nextStep();
+    }else if (!genug) {
+        meldung("FEHLER: nicht genügend " + fehlendeZutat, true);
+    }
+};
 
+// =============== NEU: REINIGEN / VORRAT NACHFÜLLEN ===============
 
-// Testfälle
-/* temparatur ausgabe 
-    45        kalt
-    60        optimal
-    75        optimal
-    90        optimal
-    95        warm
-    */
+function reinigen() {
+    tassen = 0;
+    auswahl = "";
+    auswahlLoeschen();
+    meldung("Maschiene gereinigt", false);
+    anzeigen();
+};
+
+reinigenKnopf.addEventListener("click", reinigen);
+
+function fuellen(name) {
+    auswahl = "";
+    auswahlLoeschen();
+    bestaende[name] = maximum[name];
+    meldung(namen[name] + " wurde aufgefüllt", false);
+    anzeigen();
+};
+
+vorratZeilen.forEach((zeile) => {
+    const knopf = zeile.querySelector("button");
+    knopf.addEventListener("click", () => {
+        fuellen(zeile.dataset.ressource);
+    });
+});
+
+// =============== INITIALISIERUNG ===============
+
+anzeigen();
